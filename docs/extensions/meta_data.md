@@ -84,27 +84,27 @@ markdown.markdown(some_text, extensions=['meta'])
 Accessing the Meta-Data
 -----------------------
 
-The meta-data is made available as a python Dict in the `Meta` attribute of an
-instance of the Markdown class. For example, using the above document:
+The `meta` extension adds the `Meta` dictionary to the `Markdown` instance at
+runtime. A static type checker may report `md.Meta` as an unknown attribute.
+Use `getattr` to read the dictionary after converting the document. Here,
+`text` contains the document shown above.
 
 ```pycon
->>> md = markdown.Markdown(extensions = ['meta'])
+>>> import markdown
+>>> md = markdown.Markdown(extensions=['meta'])
 >>> html = md.convert(text)
->>> # Meta-data has been stripped from output
->>> print html
+>>> print(html)
 <p>This is the first paragraph of the document.</p>
 
->>> # View meta-data
->>> print md.Meta
-{
-'title' : ['My Document'],
-'summary' : ['A brief description of my document.'],
-'authors' : ['Waylan Limberg', 'John Doe'],
-'date' : ['October 2, 2007'],
-'blank-value' : [''],
-'base_url' : ['http://example.com']
-}
+>>> metadata = getattr(md, 'Meta')
+>>> print(metadata['title'][0])
+My Document
+>>> print(metadata['authors'])
+['Waylan Limberg', 'John Doe']
 ```
+
+If the extension is optional in your application, use `getattr(md, 'Meta', {})`
+to return an empty dictionary when the attribute is absent.
 
 Note that the keys are all lowercase and the values consist of a list of
 strings where each item is one line for that key. This way, one could preserve
